@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict'
+import {run,defaults,flags} from './runner.mjs'
+assert.throws(()=>flags('-o file'))
+const execute=(code,files={},stdin='',options=defaults)=>run({files:{'main.c':code,...files},stdin,options},AbortSignal.timeout(55000))
+const multi=await execute('#include <stdio.h>\n#include "a.h"\nint main(void){int x;scanf("%d",&x);printf("%d",f(x));}',{'a.h':'int f(int);','a.c':'int f(int x){return x*2;}'},'21',defaults+' -O2')
+assert.equal(multi.program_message,'42',JSON.stringify(multi))
+const err=await execute('int main(void){\nreturn 2\n}')
+assert.match(err.compiler_message,/main.c:2:9: error:/)
+const eq=await execute('int f(double n){return n==0.0;}\nint main(void){return f(1.0);}')
+assert.match(eq.compiler_message,/float-equal/)
+const mem=await execute('#include <stdlib.h>\nint main(void){return malloc(150*1024*1024)==NULL?0:1;}')
+assert.equal(mem.status,'0')
+const loop=await execute('int main(void){for(;;){}}')
+assert.ok(['137','142','124'].includes(loop.status)||loop.program_message.includes('Превышено'),JSON.stringify(loop))
+console.log('OK: multiple files, stdin, flags, diagnostics, memory and timeout')

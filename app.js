@@ -54,7 +54,7 @@ function openFile(name){
  save()
 }
 function load(i){
- controller?.abort();controller=null
+ controller?.abort();controller=null;$('#run span').textContent='Запуск'
  db.index=i;p=db.list[i];states.clear();view?.destroy();view=null
  $('#title').textContent=p.name;stdin.value=p.stdin;stdin.oninput()
  log.textContent=status.textContent='';show(false);standard();openFile(p.active)
@@ -74,7 +74,7 @@ function remove(label,fn){
 }
 function fileDialog(old){
  modal(old?'Файл':'Новый файл','<input placeholder="math.c или math.h" autocapitalize="off" spellcheck="false" required>',n=>{
-  if(!validName(n))throw Error('Укажите имя на латинице с расширением .c или .h. Имена prog.c и cpad_limits.c заняты.')
+  if(!validName(n))throw Error('Укажите имя на латинице с расширением .c или .h. Имя example.c занято.')
   if(n===old)return
   if(n in p.files)throw Error('Файл уже существует')
   p.files[n]=old?p.files[old]:''
@@ -104,7 +104,7 @@ $('#projects').onclick=()=>{
  })
 }
 $('#settings').onclick=()=>{
- modal('Настройки GCC','<label>Ключи компиляции<textarea rows="4" autocapitalize="off" spellcheck="false"></textarea></label><p>Например, -O2, -lm, -std=c11. Флаги применяются ко всем файлам .c.</p><p>Код и ввод передаются в Wandbox. Не отправляйте секреты. Для программы заданы 128 МиБ, 3 с CPU и таймер 6 с.</p>',v=>{flags(v);p.options=v;standard();save()},'Применить')
+ modal('Настройки GCC','<label>Ключи компиляции<textarea rows="4" autocapitalize="off" spellcheck="false"></textarea></label><p>Например, -O2, -lm, -std=c11. Флаги применяются ко всем файлам .c.</p><p>Код и ввод передаются в Compiler Explorer. Не отправляйте секреты. Для программы заданы 128 МиБ, 3 с CPU и таймер 6 с.</p>',v=>{flags(v);p.options=v;standard();save()},'Применить')
  $('dialog textarea').value=p.options
  button('#fields','Вернуть стандартные ключи',()=>$('dialog textarea').value=defaults)
 }
@@ -132,22 +132,21 @@ $('#bar').onmousedown=e=>e.preventDefault()
 $('#undo').onclick=()=>{undo(view);view.focus()};$('#redo').onclick=()=>{redo(view);view.focus()}
 $('#run').onclick=async()=>{
  if(controller){controller.abort();return}
- if(!db.consent){modal('Запуск через Wandbox','<p>Исходные файлы, флаги и ввод отправляются в публичный сервис Wandbox для компиляции и выполнения. Не вводите секреты. Публикация кода по ссылке отключена.</p>',()=>{db.consent=true;save();setTimeout(()=>$('#run').click(),0)},'Запустить');return}
+ if(!db.ceConsent){modal('Запуск через Compiler Explorer','<p>Исходные файлы, флаги и ввод отправляются в публичный сервис Compiler Explorer для компиляции и выполнения. Не вводите секреты. Сервис может кэшировать результат.</p>',()=>{db.ceConsent=true;save();setTimeout(()=>$('#run').click(),0)},'Запустить');return}
  document.activeElement.blur();show(false)
  const c=controller=new AbortController(),timer=setTimeout(()=>c.abort('timeout'),55000)
  $('#run span').textContent='Стоп';status.textContent='Сборка…';status.className='';log.textContent='Ожидание GCC…'
  const snapshot=structuredClone(p)
  try{
- let r=await run(snapshot,c.signal)
- if(r.status==='126'&&r.program_error?.includes('crun: clone: Resource temporarily unavailable')&&controller===c){
- status.textContent='Повтор…';r=await run(snapshot,c.signal)
- }
+ const r=await run(snapshot,c.signal)
  if(controller!==c)return
  const ok=r.status==='0'&&!r.signal
  status.className=ok?'':'bad';status.textContent=ok?'Код 0':r.signal?'Сигнал':'Код '+(r.status||'?')
  log.textContent=[r.compiler_message,r.program_message,r.signal,({'142':'Таймер 6 с (SIGALRM)','137':'SIGKILL · возможен лимит CPU'})[r.status]].filter(Boolean).join('\n')||(ok?'Программа завершена без вывода.':'Нет вывода')
- }catch(e){if(controller===c){status.className='bad';status.textContent='Остановлено';log.textContent=c.signal.aborted?(c.signal.reason==='timeout'?'Wandbox не ответил за 55 с.':'Ожидание отменено. Сервер завершит выполнение по своим лимитам.'):e.message}}
+ }catch(e){if(controller===c){status.className='bad';status.textContent='Остановлено';log.textContent=c.signal.aborted?(c.signal.reason==='timeout'?'Compiler Explorer не ответил за 55 с.':'Ожидание отменено. Сервер завершит выполнение по своим лимитам.'):e.message}}
  finally{clearTimeout(timer);if(controller===c){controller=null;$('#run span').textContent='Запуск'}$('article').scrollTop=0}
 }
 load(db.index)
+
+
 
