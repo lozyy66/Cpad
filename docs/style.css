@@ -1,0 +1,57 @@
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{color-scheme:dark;--bg:#101218;--line:#272b35;--fg:#e6eaf4;--mut:#949dad;--mint:#96f3ce;--mono:'SF Mono',Menlo,Consolas,monospace}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;height:100dvh;display:flex;flex-direction:column;overflow:hidden;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+button,input,textarea{font:inherit;color:inherit;border:0;background:none}
+button,header,nav,#tabs,#actions,#bar,footer{display:flex;align-items:center}
+button{justify-content:center;gap:7px;cursor:pointer;min-width:40px;min-height:40px;color:var(--mut);flex-shrink:0;border-radius:9px;white-space:nowrap}
+button:active{background:#ffffff14}
+svg.lucide{width:18px;height:18px;stroke-width:1.85;flex:none}
+header{padding:10px 12px;gap:8px;background:#14171e}
+#projects{min-width:0;flex-shrink:1;padding:0;margin-right:auto;font-size:17px;color:var(--fg);gap:9px}
+#projects svg{flex:none}
+b{overflow:hidden;text-overflow:ellipsis}
+#run,.primary{background:var(--mint);color:#09271e;font-weight:650;padding:0 15px}
+#run svg{fill:currentColor;width:15px}
+main,section,aside{display:flex;flex-direction:column;min-height:0;min-width:0}
+main,section,#editor,article{flex:1;min-height:0}
+nav{border-block:1px solid var(--line);font-size:14px;background:#14171e}
+#tabs,#bar{overflow:auto;scrollbar-width:none}
+#tabs{flex:1}
+nav button{padding:0 13px;border-radius:0;min-height:44px}
+.active{color:var(--fg);box-shadow:inset 0 -2px var(--mint);background:var(--bg)}
+#tabs button:before{content:'C';color:#83baff;font:bold 15px var(--mono)}
+#tabs .h:before{content:'H';color:#cda1ff}
+#tabs .active:after{content:'⋮';color:var(--mut);font-size:18px}
+#editor{overflow:hidden}
+.cm-editor{height:100%;font-size:16px}
+.cm-editor .cm-scroller{font-family:var(--mono);line-height:1.62}
+.cm-editor .cm-content,.cm-editor .cm-gutter{padding-top:12px}
+.cm-editor .cm-line{padding-left:9px}
+.cm-editor .cm-lineNumbers .cm-gutterElement{min-width:34px}
+#bar{gap:5px;border-top:1px solid var(--line);padding:6px 8px}
+#bar button{background:#20242e;color:#dbe1eb;min-width:35px;min-height:37px;font:17px var(--mono);border-radius:7px}
+#bar button:active{background:#3a4352}
+aside{height:clamp(154px,30%,360px);background:#0c0e13}
+aside.closed,body.typing aside{height:auto}
+.closed article,.typing article,.typing footer{display:none}
+.closed #fold svg{transform:rotate(180deg)}
+aside .active{background:none;color:var(--mint)}
+small{margin-left:auto;font-size:12px;color:var(--mint)}
+.bad,#err,.danger{color:#ff939d}
+article{overflow:auto}
+pre,textarea{margin:0;padding:14px;font:14px/1.55 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
+pre:empty:after{content:'Нажмите «Запуск», чтобы выполнить код';color:var(--mut)}
+textarea,input{width:100%;font-size:16px}
+#stdin{height:100%;outline:none;resize:none}
+footer{justify-content:space-between;padding:7px 14px;border-top:1px solid var(--line);color:var(--mut);font-size:12px}
+dialog{width:min(92%,440px);border:1px solid #353b49;border-radius:20px;background:#191c25;color:var(--fg);padding:20px}
+dialog::backdrop{background:#0009}
+h2{margin:0 0 18px;font-size:20px}
+dialog input,dialog textarea{background:var(--bg);border-radius:9px;padding:12px;margin:8px 0}
+dialog button{padding:0 10px;overflow:hidden;text-overflow:ellipsis}
+#fields button{width:100%;justify-content:start;color:var(--fg);background:#ffffff08;margin-bottom:6px;white-space:normal;overflow-wrap:anywhere}
+#actions{justify-content:flex-end;flex-wrap:wrap}
+p{color:var(--mut);line-height:1.5;font-size:14px}
+@media(min-width:850px){main{flex-direction:row}aside{height:100%;width:36%;border-left:1px solid var(--line)}aside.closed{width:45px;height:100%}.closed nav button:not(#fold),.closed footer,.closed small{display:none}#fold svg{transform:rotate(-90deg)}.closed #fold svg{transform:rotate(90deg)}}
+@media(max-height:480px) and (max-width:849px){header{padding:2px 8px}nav button{min-height:35px}footer{display:none}body.input section{display:none}body.input aside{flex:1}}
+
