@@ -4,13 +4,15 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#101218">
 <title>Cpad · C IDE</title>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=3">
 <script src="https://telegram.org/js/telegram-web-app.js" async></script>
 <body>
-<header><button id="projects" aria-label="Проекты"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="10" fill="#96f3ce"/><path d="M19 9h-6l-4 4v6l4 4h6m-1-5h6" fill="none" stroke="#101218" stroke-width="3.2"/></svg><b id="title"></b><i data-lucide="chevron-down"></i></button>
+<div id="modes"><button id="compiler" class="chosen">Компилятор</button><button id="practice">Автотест</button></div>
+<div id="catalog" hidden><h1>Задания <small id="count"></small></h1><div id="list"></div></div>
+<header><button id="back">‹ Задачи</button><select id="kind" aria-label="Режим проверки"><option>Тренировка</option><option>Экзамен</option></select><button id="projects" aria-label="Проекты"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="10" fill="#96f3ce"/><path d="M19 9h-6l-4 4v6l4 4h6m-1-5h6" fill="none" stroke="#101218" stroke-width="3.2"/></svg><b id="title"></b><i data-lucide="chevron-down"></i></button>
 <button id="settings" aria-label="Настройки GCC"><i data-lucide="sliders-horizontal"></i></button>
 <button id="run"><i data-lucide="play"></i><span>Запуск</span></button></header>
-<main><section><nav><div id="tabs"></div><button id="add" aria-label="Добавить файл"><i data-lucide="plus"></i></button></nav>
+<main><section><div id="task"><button id="statement"></button><div id="description" hidden></div></div><nav><div id="tabs"></div><button id="add" aria-label="Добавить файл"><i data-lucide="plus"></i></button></nav>
 <div id="editor"></div>
 <div id="bar"><button id="undo" aria-label="Отменить"><i data-lucide="undo-2"></i></button><button id="redo" aria-label="Повторить"><i data-lucide="redo-2"></i></button></div>
 </section>
@@ -18,5 +20,6 @@
 <article><pre id="log" aria-live="polite"></pre><textarea id="stdin" hidden placeholder="Введите данные для scanf перед запуском" autocorrect="off" spellcheck="false" autocapitalize="off"></textarea></article>
 <footer><span>GCC 13.2 · <span id="std"></span></span><span id="saved"></span></footer></aside></main>
 <dialog><form><h2></h2><div id="fields"></div><p id="err"></p><div id="actions"></div></form></dialog>
-<script src="app.js?v=2"></script></body></html>
+<script src="app.js?v=3"></script></body></html>
+
 

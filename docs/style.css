@@ -55,3 +55,29 @@ p{color:var(--mut);line-height:1.5;font-size:14px}
 @media(min-width:850px){main{flex-direction:row}aside{height:100%;width:36%;border-left:1px solid var(--line)}aside.closed{width:45px;height:100%}.closed nav button:not(#fold),.closed footer,.closed small{display:none}#fold svg{transform:rotate(-90deg)}.closed #fold svg{transform:rotate(90deg)}}
 @media(max-height:480px) and (max-width:849px){header{padding:2px 8px}nav button{min-height:35px}footer{display:none}body.input section{display:none}body.input aside{flex:1}}
 
+
+#modes{display:flex;background:#14171e;padding:6px 12px 0;gap:4px}
+#modes button{flex:1;min-height:34px;font-weight:550;font-size:14px}
+#modes .chosen{color:var(--mint);background:#23352f}
+#catalog{overflow:auto;padding:16px;max-width:660px;width:100%;margin:0 auto}
+#catalog h1{font-size:22px;margin:10px 0 18px;display:flex;align-items:center}
+#catalog small{white-space:nowrap;font-size:13px}
+#list button{width:100%;padding:18px 12px;gap:12px;white-space:normal;text-align:left;justify-content:flex-start;background:#191d26;color:var(--fg);margin-bottom:9px;border:1px solid var(--line);border-radius:13px;line-height:1.4}
+#list button:not(.done) small{color:var(--mut)}
+#task,#back,#kind,.listing header,.listing main,.exercise #settings,.exercise #projects,.exercise #add,.exercise #in,.exercise section nav,.exercise footer span:first-child{display:none}
+.exercise #task{display:block;background:#181c24}
+.exercise #back,.exercise #kind{display:flex}
+.exercise header{justify-content:space-between;padding:8px;gap:3px}
+#back{color:var(--mint);font-size:14px}
+#kind{border:0;background:#202632;color:var(--fg);border-radius:8px;font-size:14px;padding:8px 4px;min-width:0}
+.exercise #run{font-size:14px;padding:0 10px}
+#statement{width:100%;justify-content:start;color:var(--fg);font-weight:600;padding:8px 14px;white-space:normal;text-align:left}
+#description{max-height:26dvh;overflow:auto;padding:5px 14px 16px;line-height:1.52;white-space:pre-line;color:#c8d1df;overscroll-behavior:contain}
+.exercise aside:not(.closed){height:34%}
+.exercise.typing aside{height:auto}
+.typing #description,.typing #modes,.typing #task{display:none}
+.exercise #log{font-size:14px}
+.exercise #log::first-line{color:var(--mint);font-weight:600}
+@media(max-width:360px){.exercise #run svg{display:none}#kind{max-width:104px}}
+@media(min-width:850px){.exercise aside:not(.closed){height:100%}#modes{width:350px;align-self:center}}
+

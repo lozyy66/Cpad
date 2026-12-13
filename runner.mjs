@@ -25,13 +25,17 @@ function output(entries=[]){
  return entries.map(x=>x.text).join('\n').replace(/\x1b\[[0-9;]*[A-Za-z]/g,'')
 }
 export async function run(project,signal){
- const body=JSON.stringify(request(project))
+ return execute(request(project),signal)
+}
+export async function execute(payload,signal){
+ const body=JSON.stringify(payload)
  if(new TextEncoder().encode(body).length>256*1024)throw Error('Проект превышает 256 КиБ')
  const res=await fetch('https://godbolt.org/api/compiler/cg132/compile',{method:'POST',body,signal,credentials:'omit',referrerPolicy:'no-referrer',headers:{'Content-Type':'application/json',Accept:'application/json'}})
  if(!res.ok)throw Error('Compiler Explorer HTTP '+res.status)
  const r=await res.json()
  if(r.error)throw Error(r.error)
  const build=r.buildResult||{}
- return {status:String(build.code||r.code),compiler_message:[output(build.stdout),output(build.stderr)].filter(Boolean).join('\n'),
+ return {buildFailed:!!build.code,timedOut:r.timedOut,status:String(build.code||r.code),compiler_message:[output(build.stdout),output(build.stderr)].filter(Boolean).join('\n'),
  program_message:[output(r.stdout),output(r.stderr),r.truncated?'Вывод сокращён сервисом':'',r.timedOut?'Превышено время выполнения':''].filter(Boolean).join('\n')}
 }
+

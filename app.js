@@ -29,6 +29,13 @@ try{db=JSON.parse(localStorage.getItem('cpad1'))||db}catch{}
 let p=db.list[db.index],states=new Map(),view,controller
 const stdin=$('#stdin'),log=$('#log'),status=$('#status'),dlg=$('dialog')
 function save(){
+ if(task && p.source!==p.files["main.c"]){
+   p.started=true
+   p.solved=false
+   p.source=p.files["main.c"]
+   p.report=null
+   log.textContent=status.textContent=""
+ }
  try{localStorage.setItem('cpad1',JSON.stringify(db));$('#saved').textContent='✓ Сохранено на устройстве'}
  catch{$('#saved').textContent='Не сохранено · скачайте ZIP'}
 }
@@ -53,9 +60,10 @@ function openFile(name){
  const t=$('#tabs'),b=$('#tabs .active');t.scrollLeft=b.offsetLeft-t.offsetLeft-10
  save()
 }
-function load(i){
+function load(i,exercise=null){
  controller?.abort();controller=null;$('#run span').textContent='Запуск'
- db.index=i;p=db.list[i];states.clear();view?.destroy();view=null
+ if(!exercise)db.index=i
+ p=exercise||db.list[i];states.clear();view?.destroy();view=null
  $('#title').textContent=p.name;stdin.value=p.stdin;stdin.oninput()
  log.textContent=status.textContent='';show(false);standard();openFile(p.active)
 }
@@ -132,6 +140,7 @@ $('#bar').onmousedown=e=>e.preventDefault()
 $('#undo').onclick=()=>{undo(view);view.focus()};$('#redo').onclick=()=>{redo(view);view.focus()}
 $('#run').onclick=async()=>{
  if(controller){controller.abort();return}
+ if(task)return checkTask()
  if(!db.ceConsent){modal('Запуск через Compiler Explorer','<p>Исходные файлы, флаги и ввод отправляются в публичный сервис Compiler Explorer для компиляции и выполнения. Не вводите секреты. Сервис может кэшировать результат.</p>',()=>{db.ceConsent=true;save();setTimeout(()=>$('#run').click(),0)},'Запустить');return}
  document.activeElement.blur();show(false)
  const c=controller=new AbortController(),timer=setTimeout(()=>c.abort('timeout'),55000)
@@ -146,7 +155,139 @@ $('#run').onclick=async()=>{
  }catch(e){if(controller===c){status.className='bad';status.textContent='Остановлено';log.textContent=c.signal.aborted?(c.signal.reason==='timeout'?'Compiler Explorer не ответил за 55 с.':'Ожидание отменено. Сервер завершит выполнение по своим лимитам.'):e.message}}
  finally{clearTimeout(timer);if(controller===c){controller=null;$('#run span').textContent='Запуск'}$('article').scrollTop=0}
 }
+
+
+
+
+
+
+import tasks from './tasks.json'
+import bank from './bank.json'
+import harness from './batch.c'
+import {grade} from './grade.mjs'
+
+let task=null
+db.exercises??={}
+const catalog=$('#catalog')
+const kind=$('#kind')
+const starter='#include <stdio.h>\n\nint main(void) {\n    \n    return 0;\n}'
+function screen(mode){
+ controller?.abort()
+ controller=null
+ task=null
+ document.body.classList.toggle('exercise',mode==='task')
+ document.body.classList.toggle('listing',mode==='list')
+ catalog.hidden=mode!=='list'
+ $('#compiler').classList.toggle('chosen',mode==='compiler')
+ $('#practice').classList.toggle('chosen',mode!=='compiler')
+ $('#run span').textContent=mode==='task'?'Проверить':'Запуск'
+ $('#description').hidden=true
+ $('#description').textContent=''
+}
+function listTasks(){
+ screen('list')
+ $('#list').replaceChildren()
+ let solved=0
+ for(const item of tasks){
+   const draft=db.exercises[item.id]
+   const label=draft?.solved?'Решено':draft?.started?'В процессе':'Не начато'
+   if(draft?.solved)solved++
+   const row=button('#list','',()=>openTask(item),draft?.solved?'done':'')
+   const name=document.createElement('span')
+   name.textContent=item.id+'. '+item.title
+   const progress=document.createElement('small')
+   progress.textContent=label
+   row.append(name,progress)
+ }
+ $('#count').textContent=solved+' / '+tasks.length
+}
+function openTask(item){
+ screen('task')
+ task=item
+ const draft=db.exercises[item.id]??={
+   ...make(item.title),files:{'main.c':starter},source:starter
+ }
+ load(db.index,draft)
+ $('#run span').textContent='Проверить'
+ $('#statement').textContent=item.id+'. '+item.title+'  ▾'
+ $('#description').textContent=[item.body,item.difference?'Расхождение. '+item.difference:'',
+ item.rule?'В проверке выбрана версия с фото. '+item.rule+' Подтверждения преподавателя нет.':'',
+ 'Используйте input.txt и output.txt. Соседи и подмножества определяются по исходному массиву. Приняты 32-битный дополнительный код и усечение к нулю.',
+ 'GCC · '+defaults+' -lm'].filter(Boolean).join('\n\n')
+ $('#description').hidden=draft.started===true
+ renderReport()
+}
+$('#statement').onclick=()=>{
+ const box=$('#description')
+ box.hidden=!box.hidden
+ $('#statement').textContent=task.id+'. '+task.title+(box.hidden?'  ▾':'  ▴')
+}
+$('#compiler').onclick=()=>{
+ if(!task&&catalog.hidden)return
+ screen('compiler')
+ load(db.index)
+}
+$('#practice').onclick=$('#back').onclick=listTasks
+kind.onchange=()=>{if(!controller)renderReport()}
+function renderReport(){
+ const report=p.report
+ status.textContent=log.textContent=''
+ if(!report){
+   log.textContent='Проверка через Compiler Explorer · '+bank[task.id].length+' тестов'
+   return
+ }
+ status.className=report.status==='Accepted'?'':'bad'
+ status.textContent=report.passed+'/'+report.total
+ const lines=[report.status==='Compilation Error'?'Ошибка компиляции · Compilation Error':report.status]
+ if(report.messages)lines.push(report.messages)
+ const first=report.first
+ if(first&&kind.selectedIndex===0&&report.training){
+   const {test,number,text,code}=first
+   lines.push('Тест '+number+' · '+test.description,'input.txt\n'+(test.data||'Пустой файл'),
+     test.answer?'Ожидалось в output.txt · код 0\n'+test.answer.join(' '):'Ожидался отрицательный код main()',
+     'Получено · '+(code<0?'сигнал '+(-code):'код '+code)+'\n'+(text||'Пустой файл'))
+ }
+ log.textContent=lines.join('\n\n')
+}
+async function checkTask(){
+ if(!db.ceConsent){
+   modal('Проверка через Compiler Explorer','<p>Код отправляется в публичный сервис Compiler Explorer. Сервис может кэшировать результат. Не вводите секреты.</p>',()=>{
+     db.ceConsent=true
+     save()
+     setTimeout(()=>$('#run').click(),0)
+   },'Проверить')
+   return
+ }
+ document.activeElement.blur()
+ $('#description').hidden=true
+ show(false)
+ const control=controller=new AbortController()
+ const timer=setTimeout(()=>control.abort('timeout'),55000)
+ const source=p.source
+ const training=kind.selectedIndex===0
+ p.started=true
+ save()
+ $('#run span').textContent='Стоп'
+ status.textContent=''
+ log.textContent='Сборка и проверка…'
+ try{
+   const report=await grade(source,bank[task.id],harness,control.signal)
+   if(control!==controller||source!==p.source)return
+   if(!training)delete report.first
+   p.report={...report,training}
+   p.solved=report.status==='Accepted'
+   save()
+   renderReport()
+ }catch(error){
+   if(control===controller)log.textContent=control.signal.aborted?'Ожидание остановлено':error.message
+ }finally{
+   clearTimeout(timer)
+   if(control===controller){
+     controller=null
+     $('#run span').textContent='Проверить'
+     $('article').scrollTop=0
+   }
+ }
+}
 load(db.index)
-
-
 
